@@ -6,7 +6,7 @@ import { classifyMusic, judgeSameConcert, withCost, type ConcertToJudge, type Mo
 import { llmFormats, readerFor, readListings, type Reader } from '@stagepoi/pipeline/pipeline.ts';
 import { readLlm } from '@stagepoi/pipeline/readers/llm.ts';
 import { parseVenueTime } from '@stagepoi/pipeline/readers/values.ts';
-import { asLabel, fields, scoreFetch, type FetchLabels, type FetchScore, type LabelledListing, type PairLabel } from './score.ts';
+import { asLabel, diffLines, fields, scoreFetch, type FetchLabels, type FetchScore, type LabelledListing, type PairLabel } from './score.ts';
 
 // Committed. The Fetches they label stay in Postgres, pinned: never committed (ADR 0005).
 const LABELS = new URL('../labels/', import.meta.url);
@@ -27,6 +27,13 @@ async function fetchRows(db: Db, ids: string[]) {
 }
 type FetchRow = Awaited<ReturnType<typeof fetchRows>>[number];
 const input = (f: FetchRow) => ({ body: f.body!, url: f.url ?? undefined, fetchedAt: f.fetched_at, timeZone: f.time_zone, config: f.config });
+
+/** Reads a Fetch with its Source's own reader or (`llm`) the LLM extractor; the LLM readers need a model. */
+async function readFetch(f: FetchRow, model: Model | undefined, llm: boolean) {
+  const reader: Reader | undefined = llm ? model && readLlm(model) : readerFor(f.format, model);
+  if (!reader) throw new Error(`no reader for ${f.format}${model ? '' : ' without OPENROUTER_API_KEY'}`);
+  return readListings(reader, input(f));
+}
 
 async function loadLabels(): Promise<{ fetches: FetchLabels[]; pairs: PairLabel[] }> {
   const files = await readdir(FETCH_LABELS).catch(() => []);
@@ -182,9 +189,7 @@ export async function run(db: Db, base: Model, options: { modelId: string; llm: 
       return { kind: 'pair', correct: verdict === (sameOf.get(`${item.a} ${item.b}`) ? 'same' : 'different'), judged };
     }
     const f = rows.get(item.fetchId)!;
-    const reader: Reader | undefined = options.llm ? readLlm(model) : readerFor(f.format, model);
-    if (!reader) throw new Error(`no reader for ${f.format}`);
-    const facts: ListingFacts[] = (await readListings(reader, input(f))).flatMap((l) => (l.status === 'failed' ? [] : [l.facts]));
+    const facts: ListingFacts[] = (await readFetch(f, model, options.llm)).flatMap((l) => (l.status === 'failed' ? [] : [l.facts]));
     const toClassify = facts.filter((l) => l.isMusic === undefined);
     if (toClassify.length) {
       // As classifyListings does; a failed call leaves them unclassified, which scores as wrong.
@@ -225,4 +230,24 @@ export async function run(db: Db, base: Model, options: { modelId: string; llm: 
     maxConcurrency: 4,
   });
   return { ...summarize(outputs), cost_usd: costUsd() };
+}
+
+/**
+ * Prints how each labelled Fetch's reader output differs from its labels (`diffLines`), for the given Sources or all.
+ * Local only, no Langfuse; is-music isn't compared, since most readers leave it to the classifier.
+ */
+export async function diff(db: Db, model: Model | undefined, options: { llm: boolean; sources: string[] }) {
+  const { fetches } = await loadLabels();
+  for (const s of options.sources) if (!fetches.some((l) => l.source === s)) console.warn(`${s}: no labelled Fetch`);
+  const chosen = fetches.filter((l) => !options.sources.length || options.sources.includes(l.source));
+  const rows = new Map((await fetchRows(db, chosen.map((l) => l.fetchId))).map((f) => [f.id, f]));
+  for (const labels of chosen) {
+    const f = rows.get(labels.fetchId);
+    if (!f) {
+      console.warn(`${labels.source} ${labels.fetchId}: Fetch gone, skipped`);
+      continue;
+    }
+    const lines = diffLines(labels.listings, await readFetch(f, model, options.llm), f.time_zone);
+    console.log([`${labels.source} ${labels.fetchId}`, ...(lines.length ? lines : ['all correct']).map((l) => `  ${l}`), ''].join('\n'));
+  }
 }

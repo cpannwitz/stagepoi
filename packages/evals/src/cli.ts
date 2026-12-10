@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import { createDb } from '@stagepoi/db';
 import { MODEL_ID, openRouterModel } from '@stagepoi/pipeline/llm.ts';
 import { startTracing } from '@stagepoi/pipeline/tracing.ts';
-import { draft, pin, run } from './evals.ts';
+import { diff, draft, pin, run } from './evals.ts';
 
 // The frontier model that drafts labels. Through OpenRouter's ZDR endpoints only, like every call with Source content
 // (docs/legal/openrouter.md); `zdr: true` fails the call if it has none.
@@ -26,6 +26,15 @@ const commands = {
   run: async (db, args) => {
     const { values } = parseArgs({ args, options: { model: { type: 'string', default: MODEL_ID }, llm: { type: 'boolean', default: false } } });
     console.table(await run(db, model(values.model), { modelId: values.model, llm: values.llm }));
+  },
+  // `diff [source slug...] [--model <id>] [--llm]`: prints which Listing and field each reader gets wrong, locally.
+  diff: async (db, args) => {
+    const { values, positionals } = parseArgs({
+      args,
+      allowPositionals: true,
+      options: { model: { type: 'string', default: MODEL_ID }, llm: { type: 'boolean', default: false } },
+    });
+    await diff(db, openRouterModel(values.model), { llm: values.llm, sources: positionals }); // deterministic readers need no key
   },
 } satisfies Record<string, (db: ReturnType<typeof createDb>, args: string[]) => Promise<void>>;
 

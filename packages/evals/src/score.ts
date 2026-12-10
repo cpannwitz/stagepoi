@@ -1,4 +1,4 @@
-import { localDate, type ListingFacts } from '@stagepoi/core';
+import { localDate, type ExtractedListing, type ListingFacts } from '@stagepoi/core';
 
 /**
  * One Listing as the founder corrected it: the facts a reader should extract from its Fetch. Committed, so it holds
@@ -59,18 +59,12 @@ export const asLabel = (l: ListingFacts, timeZone: string) => ({
 });
 
 /**
- * Scores a reader's Listings for one Fetch against its labels. Each labelled Listing pairs with an unpaired extracted
+ * Pairs a reader's Listings for one Fetch with its labels. Each labelled Listing pairs with an unpaired extracted
  * one of the same date, preferring the same title, else of the same title on another date (a wrong date).
+ * Returns the pairs in label order with each field's correctness, the labels left unpaired, and the extra Listings.
  */
-export function scoreFetch(labels: LabelledListing[], extracted: ListingFacts[], timeZone: string): FetchScore {
+export function compareFetch(labels: LabelledListing[], extracted: ListingFacts[], timeZone: string) {
   const unpaired = extracted.map((l) => ({ facts: l, ...asLabel(l, timeZone) }));
-  const score: FetchScore = {
-    listings: labels.length,
-    found: 0,
-    extra: 0,
-    fields: Object.fromEntries(fields.map((f) => [f, 0])) as Record<Field, number>,
-    music: { correct: 0, total: 0 },
-  };
   // Exact matches first, so a fallback never takes a Listing that a later label matches exactly.
   const pairs = new Map<LabelledListing, (typeof unpaired)[number]>();
   const pair = (match: (label: LabelledListing, l: (typeof unpaired)[number]) => boolean) => {
@@ -84,8 +78,9 @@ export function scoreFetch(labels: LabelledListing[], extracted: ListingFacts[],
   pair((label, l) => l.date === label.date);
   pair(sameTitle);
 
-  for (const [label, l] of pairs) {
-    score.found++;
+  const found = labels.flatMap((label) => {
+    const l = pairs.get(label);
+    if (!l) return [];
     const correct: Record<Field, boolean> = {
       title: norm(l.title) === norm(label.title),
       artists: sameSet(l.artists, label.artists),
@@ -94,10 +89,40 @@ export function scoreFetch(labels: LabelledListing[], extracted: ListingFacts[],
       url: l.url === label.url,
       ticketUrls: sameSet(l.ticketUrls, label.ticketUrls),
     };
-    for (const f of fields) score.fields[f] += Number(correct[f]);
-    score.music.total++;
-    score.music.correct += Number(l.facts.isMusic === label.isMusic); // unclassified counts as wrong
-  }
-  score.extra = unpaired.length;
-  return score;
+    return [{ label, extracted: l, correct }];
+  });
+  return { found, missed: labels.filter((label) => !pairs.has(label)), extra: unpaired };
+}
+
+/** Scores a reader's Listings for one Fetch against its labels, paired as `compareFetch` pairs them. */
+export function scoreFetch(labels: LabelledListing[], extracted: ListingFacts[], timeZone: string): FetchScore {
+  const { found, extra } = compareFetch(labels, extracted, timeZone);
+  return {
+    listings: labels.length,
+    found: found.length,
+    extra: extra.length,
+    fields: Object.fromEntries(fields.map((f) => [f, found.filter((p) => p.correct[f]).length])) as Record<Field, number>,
+    // unclassified counts as wrong
+    music: { correct: found.filter((p) => p.extracted.facts.isMusic === p.label.isMusic).length, total: found.length },
+  };
+}
+
+const show = (value: string | string[] | undefined) => (Array.isArray(value) ? value.join(', ') : value) || '—';
+const at = (l: { date: string; start?: string; title: string }) => [l.date, l.start, l.title].filter(Boolean).join(' ');
+
+/**
+ * How a reader's Listings for one Fetch differ from its labels, for `pnpm evals diff`: each wrong field as label →
+ * extracted, then missed, extra and failed Listings. Facts only, never Source text such as descriptions (ADR 0005).
+ */
+export function diffLines(labels: LabelledListing[], listings: ExtractedListing[], timeZone: string): string[] {
+  const { found, missed, extra } = compareFetch(labels, listings.flatMap((l) => (l.status === 'failed' ? [] : [l.facts])), timeZone);
+  return [
+    ...found.flatMap(({ label, extracted, correct }) => {
+      const wrong = fields.filter((f) => !correct[f]);
+      return wrong.length ? [at(label), ...wrong.map((f) => `  ${f}: ${show(label[f])} → ${show(extracted[f])}`)] : [];
+    }),
+    ...missed.map((l) => `missed: ${at(l)}`),
+    ...extra.map((l) => `extra: ${at(l)}`),
+    ...listings.flatMap((l) => (l.status === 'failed' ? [`failed: ${l.sourceKey ?? '?'}: ${l.error.replace(/\s*\n\s*/g, ' ')}`] : [])),
+  ];
 }
