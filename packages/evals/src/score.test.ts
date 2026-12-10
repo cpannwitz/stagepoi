@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ListingFacts } from '@stagepoi/core';
-import { scoreFetch, type LabelledListing } from './score.ts';
+import { readListings } from '@stagepoi/pipeline/pipeline.ts';
+import { diffLines, scoreFetch, type LabelledListing } from './score.ts';
 
 const tz = 'Europe/Berlin';
 const label = (l: Partial<LabelledListing> = {}): LabelledListing => ({
@@ -72,5 +73,28 @@ describe('scoreFetch', () => {
   it('leaves an exact match to its own label rather than an earlier label of the same date', () => {
     const labels = [label({ key: '0', title: 'Support Night' }), label({ key: '1' })];
     expect(scoreFetch(labels, [extracted()], tz)).toMatchObject({ found: 1, fields: { title: 1 } });
+  });
+});
+
+describe('diffLines', () => {
+  it('lists wrong fields, missed, extra and failed Listings, as facts only', async () => {
+    const labels = [label({ key: '0' }), label({ key: '1', title: 'Jazz Jam', artists: [], date: '2026-12-10', start: undefined, url: undefined, ticketUrls: [] })];
+    const fakeReader = () => [
+      extracted({ startAt: new Date('2026-12-04T20:00:00Z'), artists: [{ name: 'Kraftklub', links: [] }], description: 'Source text, never shown' }),
+      extracted({ title: 'Flohmarkt', localDate: '2026-12-05', startAt: undefined }),
+      { sourceKey: 'broken' },
+    ];
+    const lines = diffLines(labels, await readListings(fakeReader, { body: '', fetchedAt: new Date(), timeZone: tz }), tz);
+
+    expect(lines.slice(0, 5)).toEqual([
+      '2026-12-04 20:00 Kraftklub',
+      '  artists: Kraftklub, Blond → Kraftklub',
+      '  start: 20:00 → 21:00',
+      'missed: 2026-12-10 Jazz Jam',
+      'extra: 2026-12-05 Flohmarkt',
+    ]);
+    expect(lines[5]).toMatch(/^failed: broken: .*title/);
+    expect(lines).toHaveLength(6);
+    expect(lines.join('\n')).not.toContain('Source text');
   });
 });
