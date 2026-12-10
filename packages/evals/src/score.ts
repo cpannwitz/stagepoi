@@ -107,22 +107,23 @@ export function scoreFetch(labels: LabelledListing[], extracted: ListingFacts[],
   };
 }
 
-const show = (value: string | string[] | undefined) => (Array.isArray(value) ? value.join(', ') : value) || '—';
-const at = (l: { date: string; start?: string; title: string }) => [l.date, l.start, l.title].filter(Boolean).join(' ');
+const showValue = (value: string | string[] | undefined) => (Array.isArray(value) ? value.join(', ') : value) || '—';
+const listingLine = (l: Pick<LabelledListing, 'date' | 'start' | 'title'>) => [l.date, l.start, l.title].filter(Boolean).join(' ');
 
 /**
  * How a reader's Listings for one Fetch differ from its labels, for `pnpm evals diff`: each wrong field as label →
- * extracted, then missed, extra and failed Listings. Facts only, never Source text such as descriptions (ADR 0005).
+ * extracted, then missed, extra and failed Listings. Facts only, never Source text such as descriptions (ADR 0005);
+ * a reader's error may quote a few characters of the body (a JSON parse error), so it is cut short.
  */
 export function diffLines(labels: LabelledListing[], listings: ExtractedListing[], timeZone: string): string[] {
   const { found, missed, extra } = compareFetch(labels, listings.flatMap((l) => (l.status === 'failed' ? [] : [l.facts])), timeZone);
   return [
     ...found.flatMap(({ label, extracted, correct }) => {
       const wrong = fields.filter((f) => !correct[f]);
-      return wrong.length ? [at(label), ...wrong.map((f) => `  ${f}: ${show(label[f])} → ${show(extracted[f])}`)] : [];
+      return wrong.length ? [listingLine(label), ...wrong.map((f) => `  ${f}: ${showValue(label[f])} → ${showValue(extracted[f])}`)] : [];
     }),
-    ...missed.map((l) => `missed: ${at(l)}`),
-    ...extra.map((l) => `extra: ${at(l)}`),
-    ...listings.flatMap((l) => (l.status === 'failed' ? [`failed: ${l.sourceKey ?? '?'}: ${l.error.replace(/\s*\n\s*/g, ' ')}`] : [])),
+    ...missed.map((l) => `missed: ${listingLine(l)}`),
+    ...extra.map((l) => `extra: ${listingLine(l)}`),
+    ...listings.flatMap((l) => (l.status === 'failed' ? [`failed: ${l.sourceKey ?? '?'}: ${l.error.replace(/\s*\n\s*/g, ' ').slice(0, 200)}`] : [])),
   ];
 }

@@ -247,6 +247,10 @@ export async function diff(db: Db, model: Model | undefined, options: { llm: boo
       console.warn(`${labels.source} ${labels.fetchId}: Fetch gone, skipped`);
       continue;
     }
+    if (!model && (options.llm || !readerFor(f.format))) {
+      console.warn(`${labels.source} ${labels.fetchId}: its reader is the LLM, skipped without OPENROUTER_API_KEY`);
+      continue;
+    }
     const lines = diffLines(labels.listings, await readFetch(f, model, options.llm), f.time_zone);
     console.log([`${labels.source} ${labels.fetchId}`, ...(lines.length ? lines : ['all correct']).map((l) => `  ${l}`), ''].join('\n'));
   }
