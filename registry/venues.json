@@ -425,7 +425,7 @@
               "sourceRank": "venue",
               "language": "de",
               "licenceClass": "open",
-              "config": { "senders": ["bueschel@hellerau.org"] }
+              "config": { "senders": ["bueschel@hellerau.org", "info@hellerau.org"] }
             }
           ]
         },
