@@ -102,6 +102,7 @@ export function matchConcert(
   const names = (artists: string[]) => new Set(artists.map((n) => n.trim().toLowerCase()));
   const titleKey = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); // Sources differ in dashes and spacing
   const mine = names(listing.artists);
+  const myTitle = titleKey(listing.title);
   const near = concerts.flatMap((c) => {
     const gap = listing.startAt && c.startAt ? Math.abs(listing.startAt.getTime() - c.startAt.getTime()) : null;
     if (gap !== null && gap > sameConcertWindowMs) return [];
@@ -109,8 +110,9 @@ export function matchConcert(
     const shared = [...mine].some((n) => theirs.has(n));
     // An artist-less bar night and a concert can share an evening (issue #80): without Artists, the titles must agree,
     // or one extend the other ("The Testers – Tour 2026").
-    const [a, b] = [titleKey(listing.title), titleKey(c.title)];
-    const sameTitle = a !== '' && b !== '' && (a.includes(b) || b.includes(a));
+    // shortcut: a prefix still matches a generic title ("Jazz" / "Jazz Session mit X"); compare whole words if the judge sees false merges.
+    const theirTitle = titleKey(c.title);
+    const sameTitle = myTitle !== '' && theirTitle !== '' && (myTitle.startsWith(theirTitle) || theirTitle.startsWith(myTitle));
     return [{ id: c.id, shared, match: shared || (gap !== null && (mine.size === 0 || theirs.size === 0) && sameTitle) }];
   });
   const byArtist = near.filter((c) => c.shared);

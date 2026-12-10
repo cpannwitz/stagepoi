@@ -80,5 +80,7 @@ describe('matchConcert', () => {
   it('picks the same-title Concert of a bar night and a concert on one evening', () => {
     const evening = [concert('Billard & Bar', '19:00'), concert('KAUTA', '20:00', ['KAUTA'])];
     expect(matchConcert({ title: 'Billard & Bar', startAt: at('19:00'), artists: [] }, evening)).toEqual({ match: 'Billard & Bar' });
+    // A title that only mentions the other doesn't extend it.
+    expect(matchConcert({ title: 'Billard & Bar nach KAUTA', startAt: at('19:00'), artists: [] }, evening.slice(1))).toEqual({ unclear: ['KAUTA'] });
   });
 });
