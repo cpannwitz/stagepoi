@@ -40,6 +40,15 @@ describe('scoreFetch', () => {
     });
   });
 
+  it('ignores dash and quote variants in titles and Artists', () => {
+    const score = scoreFetch(
+      [label({ title: 'GO-ABEND "Nikolaus"', artists: ['A-ha'] })],
+      [extracted({ title: 'GO‑ABEND „Nikolaus“', artists: [{ name: 'A–ha', links: [] }] })],
+      tz,
+    );
+    expect(score.fields).toMatchObject({ title: 1, artists: 1 });
+  });
+
   it('pairs a Listing by date or title, and counts missed Listings wrong on every field and invented ones as extra', () => {
     const labels = [
       label({ key: '0', title: 'Jazz Jam', artists: [], date: '2026-12-03', start: undefined, url: undefined, ticketUrls: [] }),

@@ -44,7 +44,15 @@ export interface FetchScore {
   music: { correct: number; total: number }; // of the found ones
 }
 
-const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+// Pages keep their typography (– „“) where labels often use ASCII, so typographic variants count as equal.
+const norm = (s: string) =>
+  s
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/[‐‑‒–—−]/g, '-')
+    .replace(/[„“”«»]/g, '"')
+    .replace(/[‚‘’‹›]/g, "'")
+    .toLowerCase();
 const sameSet = (a: string[], b: string[]) => JSON.stringify(a.map(norm).sort()) === JSON.stringify(b.map(norm).sort());
 const wallTime = (at: Date, timeZone: string) => new Intl.DateTimeFormat('en-GB', { timeZone, timeStyle: 'short' }).format(at);
 
