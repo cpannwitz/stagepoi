@@ -77,7 +77,7 @@ Deferred: Ticketmaster, JamBase, the city calendar (needs permission), the touri
 
 **Mail**: the domain stagepoi.com is registered at Cloudflare, so its DNS is there too. Newsletters are subscribed as `newsletters+<venue>@stagepoi.com`; the Venue registry records the address used for each one. Cloudflare Email Routing passes every email to an Email Worker, which stores it unparsed in R2. The pipeline reads those files, and each email becomes one Fetch. There is no mailbox and no IMAP. Receiving stays within the free tiers (`docs/research/mail-providers.md`).
 
-**Identity rules**: one Concert per performance occurrence. Three nights in a row are three Concerts; a weekly night is a new Concert each week; an all-nighter is one Concert with a start and an end; a multi-day festival is one Concert until Festivals are modelled. Two Listings are the same Concert when they share the Venue and the local date and start within about 2 hours, with Artist names deciding the unclear cases (an LLM judges only those).
+**Identity rules**: one Concert per performance occurrence. Three nights in a row are three Concerts; a weekly night is a new Concert each week; an all-nighter is one Concert with a start and an end; a multi-day festival is one Concert until Festivals are modelled. Two Listings are the same Concert when they share the Venue and the local date and start within about 2 hours, with Artist names deciding the unclear cases, and titles deciding them when one side names no Artists (an LLM judges only what's still unclear).
 
 **Conflicts**: the Source Rank decides minor differences; disagreement on a key fact (date, Venue) sends the Concert to review.
 

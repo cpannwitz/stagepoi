@@ -170,6 +170,7 @@ export async function run(db: Db, base: Model, options: { modelId: string; llm: 
     if (item.kind === 'pair') {
       const [a, b] = [listingOf(item.a)!, listingOf(item.b)!];
       const concert = ({ listing, timeZone }: typeof a) => ({
+        title: listing.title,
         startAt: (listing.start && parseVenueTime(`${listing.date}T${listing.start}`, timeZone).at) || null,
         artists: listing.artists,
       });

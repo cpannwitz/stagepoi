@@ -468,6 +468,7 @@ export async function dedupeListings({ db, model }: Pick<PipelineDeps, 'db' | 'm
           .selectFrom('concert')
           .select([
             'concert.id',
+            'concert.title',
             'concert.start_at as startAt',
             sql<string[]>`array(SELECT a.name FROM concert_artist ca JOIN artist a ON a.id = ca.artist_id WHERE ca.concert_id = concert.id)`.as('artists'),
           ])
@@ -481,7 +482,7 @@ export async function dedupeListings({ db, model }: Pick<PipelineDeps, 'db' | 'm
             not(exists(selectFrom('listing').select('listing.id').whereRef('listing.concert_id', '=', 'concert.id').where('listing.fetch_id', '=', l.fetch_id))),
           )
           .execute();
-        const found = matchConcert({ startAt: l.start_at, artists: artists.map((a) => a.name) }, candidates);
+        const found = matchConcert({ title: l.title!, startAt: l.start_at, artists: artists.map((a) => a.name) }, candidates); // stored Listings always carry a title (ListingFacts)
         if (found && 'match' in found) concertId = found.match;
         else unclear = found?.unclear ?? [];
       }

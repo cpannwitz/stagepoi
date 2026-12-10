@@ -92,21 +92,28 @@ const sameConcertWindowMs = 2 * 60 * 60 * 1000; // "start within about 2 hours" 
 /**
  * The identity rule. The caller passes only Concerts at the Listing's Venue on its local date; of those, one starting
  * within about 2 hours is the same Concert, and Artist names break ties. Without both starts, only a shared Artist
- * matches. Returns the matching Concert, the Concerts the rule can't decide between (for the LLM judge), or null
- * for a new Concert.
+ * matches; where one side names no Artists, only a title that agrees does. Returns the matching Concert, the Concerts
+ * the rule can't decide between (for the LLM judge), or null for a new Concert.
  */
 export function matchConcert(
-  listing: { startAt: Date | null; artists: string[] },
-  concerts: { id: string; startAt: Date | null; artists: string[] }[],
+  listing: { title: string; startAt: Date | null; artists: string[] },
+  concerts: { id: string; title: string; startAt: Date | null; artists: string[] }[],
 ): { match: string } | { unclear: string[] } | null {
   const names = (artists: string[]) => new Set(artists.map((n) => n.trim().toLowerCase()));
+  const titleKey = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); // Sources differ in dashes and spacing
   const mine = names(listing.artists);
+  const myTitle = titleKey(listing.title);
   const near = concerts.flatMap((c) => {
     const gap = listing.startAt && c.startAt ? Math.abs(listing.startAt.getTime() - c.startAt.getTime()) : null;
     if (gap !== null && gap > sameConcertWindowMs) return [];
     const theirs = names(c.artists);
     const shared = [...mine].some((n) => theirs.has(n));
-    return [{ id: c.id, shared, match: shared || (gap !== null && (mine.size === 0 || theirs.size === 0)) }];
+    // An artist-less bar night and a concert can share an evening (issue #80): without Artists, the titles must agree,
+    // or one extend the other ("The Testers – Tour 2026").
+    // shortcut: a prefix still matches a generic title ("Jazz" / "Jazz Session mit X"); compare whole words if the judge sees false merges.
+    const theirTitle = titleKey(c.title);
+    const sameTitle = myTitle !== '' && theirTitle !== '' && (myTitle.startsWith(theirTitle) || theirTitle.startsWith(myTitle));
+    return [{ id: c.id, shared, match: shared || (gap !== null && (mine.size === 0 || theirs.size === 0) && sameTitle) }];
   });
   const byArtist = near.filter((c) => c.shared);
   const best = byArtist.length ? byArtist : near.some((c) => c.match) ? near.filter((c) => c.match) : near;
