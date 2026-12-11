@@ -24,4 +24,8 @@ Apply it unless the issue needs something that only lives on that Mac:
 - logged-in CLIs or dashboards (`wrangler deploy`, Cloudflare Email Routing, R2)
 - gitignored local data (`evals/fixtures/`, real Fetches) or the founder's production database
 
-Postgres-backed tests do not block the label: the cloud environment's setup script provides Postgres (#22). Parent specs and issues already done get no label.
+Postgres-backed tests do not block the label: the cloud environment's setup script provides Postgres (#22). Specs and issues already done get no label.
+
+## `spec`
+
+A **spec** is a parent issue (problem, user stories, decisions) whose work lives in its sub-issues, the **tickets**. A spec carries `spec` plus a priority, and never a triage role or `codeless`, so a `ready-for-agent codeless` filter lists only tickets an agent can take. Every ticket is a sub-issue of its spec and carries a triage role, `codeless` when it qualifies, and a priority. Blocking edges between tickets are GitHub issue dependencies (`docs/agents/issue-tracker.md`).

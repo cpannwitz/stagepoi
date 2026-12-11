@@ -8,11 +8,12 @@ The main checkout stays on `main` at all times: no edits, no commits, no other b
 
 ## Steps for one issue
 
-1. **Claim.** `gh issue view <n> --json title,assignees,state`. If the issue already has an assignee, another session owns it: stop and tell the user. Otherwise run `gh issue edit <n> --add-assignee @me` and state the title. Claim before you change anything else.
+1. **Claim.** `gh issue view <n> --json title,assignees,state`. If the issue already has an assignee, another session owns it: stop and tell the user. Otherwise run `gh issue edit <n> --add-assignee @me` and state the title. Claim before you change anything else. Then read the issue's parent **spec** (`gh api repos/{owner}/{repo}/issues/<n> --jq .parent_issue_url`), if it has one: its decisions bind your work.
 2. **Enter a worktree.** Run `git fetch origin main`, then call `EnterWorktree` with name `issue-<n>`. It creates `.claude/worktrees/issue-<n>/` on a new branch from `origin/main`. Done when `git status` shows a clean tree in that directory.
 3. **Install.** `pnpm install --frozen-lockfile --prefer-offline`. This takes seconds (pnpm hard-links from its store) and creates the worktree's own workspace links, so `@stagepoi/*` imports resolve to this worktree's code.
 4. **Work** inside the worktree only. Tests automatically use a database of their own (`stagepoi_test_issue_<n>`, created on first run), so parallel test runs don't interfere.
 5. **Finish.** `pnpm typecheck` and `pnpm test` pass. Rebase onto `origin/main`, push the branch, open a PR whose body contains `Closes #<n>`.
+   **Spec check**, when the issue has a parent spec: every acceptance criterion of the issue is met, and the work follows the spec's decisions. If this is the spec's last open sub-issue, audit every user story of the spec against `main` plus this PR. Each uncovered story becomes a new sub-issue of the spec (labelled per `docs/agents/triage-labels.md`). When every story is covered, add `Closes #<spec>` to the PR body. Done when the PR body lists the result: "spec #<s>: N open sub-issues left", or "all user stories covered", or the new sub-issues.
 6. **Return to `main`.** Call `ExitWorktree` with `action: "remove"`. The branch lives on in the PR. Done when `git branch --show-current` in the session's directory prints `main`.
 
 To follow up on an open PR (review fixes, CI failures), repeat steps 2–6 with `gh pr checkout <pr>` after entering the worktree, then push to the same branch.
