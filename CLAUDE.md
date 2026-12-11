@@ -6,11 +6,11 @@ Issues are tracked in GitHub Issues (cpannwitz/stagepoi) via the `gh` CLI. See `
 
 ### Parallel work
 
-Before working on an issue (`/implement` or otherwise), read `docs/agents/parallel-work.md`: each issue gets its own worktree, and the session ends back on `main`.
+Before working on an issue (`/implement` or otherwise), read `docs/agents/parallel-work.md`: each issue gets its own worktree, its parent spec is checked before the PR, and the session ends back on `main`.
 
 ### Triage labels
 
-Default five-role vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`. Every new or triaged issue also gets `codeless` when it qualifies (rules in the same file).
+Default five-role vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`. Every new or triaged ticket also gets `codeless` when it qualifies; parent specs get `spec` instead of a triage role (rules in the same file).
 
 ### Domain docs
 
