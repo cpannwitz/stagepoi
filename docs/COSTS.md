@@ -11,6 +11,6 @@ Running estimate of what Stagepoi costs. Update whenever a paid service is discu
 | Hosted frontier model (drafting eval labels, hard cases) | now | _est._ €1–5/month, occasional | Depends on how often evals are rebuilt |
 | Cloudflare Email Routing + Email Worker + R2 | now | €0 | Receiving only; within the Workers Free and R2 free tiers. R2 needs a subscription with a payment method on file and has no spending cap, only budget alerts. Sending to arbitrary recipients would need Workers Paid ($5/month) |
 | Domain stagepoi.com at Cloudflare Registrar | now | _est._ ~€10/year, at cost (check at checkout) | Renews at the registry's list price; DNS at Cloudflare |
-| Always-on host | later | _est._ Raspberry Pi €80–120 one-off, or a small VM ~€4–7/month | Option to be decided |
+| Always-on host | later | _est._ own Raspberry Pi 4: ~€1.50/month electricity + USB SSD €30–50 one-off; or a small Hetzner VM ~€5–9/month incl. VAT | Recommended: the Pi ([hosting research](research/hosting.md)); decided in an ADR (#91) |
 
 **Total now**: about €1–6/month, almost all of it LLM usage, plus the domain (about €10/year). Mail is free.
