@@ -6,6 +6,8 @@
 ## What we use it for
 The only hosted route for Source content to an LLM (VISION.md, LLM gate). Candidate model `openai/gpt-oss-20b` ($0.03/$0.13 per M tokens). The same key reaches other candidates where they have ZDR endpoints.
 
+The chat model of `pnpm chat` (spec #85): an MCP client of the Stagepoi MCP server whose agent loop calls a pinned model through OpenRouter.
+
 ## Contract
 - **Terms** and **privacy policy**, both last updated 2026-08-31 ([terms](https://openrouter.ai/terms), [privacy](https://openrouter.ai/privacy)). OpenRouter, Inc. is in New York. New York law applies, with binding arbitration. You must be 18 or older. "The Service allows creation of two account types: organizational accounts and individual accounts" (Terms §3.1).
 - **DPA** (2026-08-26, [DPA](https://openrouter.ai/data-processing-agreement)) covers "the individual or entity that accepts or otherwise agrees to the Agreement". It "becomes effective when Customer accepts", and the Terms (§10.2) say "The DPA is incorporated by reference into, and made a part of, these Terms". §10.2 points organisations and commercial users to it, but does not limit it to them. So it covers an individual account too **[interpretation]**. It includes SCCs Module 2 (Irish law) and a UK addendum.
@@ -27,6 +29,13 @@ The only hosted route for Source content to an LLM (VISION.md, LLM gate). Candid
 - `:free` models: no data policy for them was found. Never use them for Source content.
 - `data_collection: "deny"` ("use only providers which do not collect user data") does not say whether it excludes Safety Retention endpoints. Don't rely on it; rely on "ZDR only".
 - 5.5% fee on credit purchases.
+
+## As chat model for `pnpm chat` (MCP client)
+Checked 2026-12-16 against this file's 2026-11-30 reading; openrouter.ai was unreachable from that session, so nothing here was re-read.
+- **What the model receives**: the founder's question, the conversation so far, and every MCP tool result the loop feeds back. The MCP server follows the [MCP rules](anthropic.md#mcp-rules) for every client, so the same allowlisted Concert facts reach the chat model as reach an MCP host.
+- **Concert facts**: allowed. They are Stagepoi's own published facts, not Source content, and ZDR is stricter than they need.
+- **The founder's Taste Profile**: allowed, with the "ZDR only" setup above and `provider: { zdr: true }` on every chat request. OpenRouter acts as processor under its DPA (SCCs Module 2, controller to processor), keeps no prompts or responses unless opted in, and the ZDR endpoint keeps nothing. The founder sends their own data for their own use **[interpretation]**. See [user-data-exports-gdpr.md](user-data-exports-gdpr.md).
+- **Rules for the chat loop**: pin the model ID; send `zdr: true` on every request, so a model without a ZDR endpoint fails instead of leaking; never use a `:free` model; keep both logging opt-ins off. MCP rule 3 holds here too: no other person's taste data.
 
 ## Data region
 - The default route goes to US providers, under the SCCs.
