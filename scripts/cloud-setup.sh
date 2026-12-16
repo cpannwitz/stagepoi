@@ -28,6 +28,22 @@ export PATH="$NODE_DIR/bin:$PATH"
 
 # Postgres 16 is preinstalled but not running
 # shortcut: Docker and CI run Postgres 18, so 17/18-only SQL fails here; install 18 from apt.postgresql.org (add it to the allowed domains) once a migration needs it
+PG_MAJOR=$(pg_config --version | sed 's/^PostgreSQL \([0-9]*\).*/\1/')
+
+# pgvector (#105), the same version as the pgvector/pgvector image in docker-compose.yml and CI.
+# Built from source: Ubuntu's postgresql-16-pgvector is 0.6, without halfvec and iterative index scans.
+PGVECTOR_VERSION=1.0.0
+if [ ! -f "/usr/share/postgresql/$PG_MAJOR/extension/vector--$PGVECTOR_VERSION.sql" ]; then
+  dpkg -s "postgresql-server-dev-$PG_MAJOR" >/dev/null 2>&1 \
+    || { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "postgresql-server-dev-$PG_MAJOR" >/dev/null; }
+  tmp=$(mktemp -d)
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "v$PGVECTOR_VERSION" https://github.com/pgvector/pgvector.git "$tmp/pgvector"
+  # OPTFLAGS='' builds portable code, since the snapshot may run on another CPU than the one it was built on
+  make -s -C "$tmp/pgvector" OPTFLAGS='' >/dev/null
+  make -s -C "$tmp/pgvector" install >/dev/null
+  rm -rf "$tmp"
+fi
+
 pg_isready -q || service postgresql start
 # Superuser like the Docker role, so tests can create their per-worktree databases
 (cd / && runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q) <<'SQL'

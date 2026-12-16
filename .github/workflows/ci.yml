@@ -11,7 +11,7 @@ jobs:
     services:
       # Same database the test suite expects locally (TEST_DATABASE_URL default in packages/db)
       postgres:
-        image: postgres:18
+        image: pgvector/pgvector:1.0.0-pg18-trixie # same image as docker-compose.yml
         env:
           POSTGRES_USER: stagepoi
           POSTGRES_PASSWORD: stagepoi

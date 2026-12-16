@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: postgres:18
+    # postgres:18 plus pgvector (#105), same Debian base, so existing volumes keep working
+    image: pgvector/pgvector:1.0.0-pg18-trixie
     environment:
       POSTGRES_USER: stagepoi
       POSTGRES_PASSWORD: stagepoi
