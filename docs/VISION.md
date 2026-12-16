@@ -47,7 +47,7 @@ Big venues and famous bands are already easy to find. Small venues and small ban
 3. A safety-net Source to catch Concerts at Venues not yet in the registry and to cross-check: SAX (cybersax.de) is the candidate, but it is **avoid until permission** because of the EU database right; look for a better Source first, otherwise ask SAX by email. Until then, coverage is spot-checked manually.
 4. Venue newsletters via a dedicated mailbox, once the above work.
 
-**LLM gate**: Source content (Venue pages, newsletters, eval inputs) goes only to LLM endpoints that neither train on nor retain it (ADR 0005). Today that means OpenRouter with "ZDR only" set account-wide, or Ollama locally. Anthropic and Gemini keep inputs for abuse checks, so they're out unless zero retention is agreed. Langfuse traces of Source content are masked. User data waits for its own check. Details: `docs/legal/`.
+**LLM gate**: Source content (Venue pages, newsletters, eval inputs) goes only to LLM endpoints that neither train on nor retain it (ADR 0005). Today that means OpenRouter with "ZDR only" set account-wide, or Ollama locally. Anthropic and Gemini keep inputs for abuse checks, so they're out unless zero retention is agreed. Langfuse traces of Source content are masked. The MCP server sends only allowlisted Concert facts and the founder's own Taste Profile, so Claude Code or Claude Desktop may host it (training off); other users' data waits for its own check. Details: `docs/legal/`.
 
 Deferred: Ticketmaster, JamBase, the city calendar (needs permission), the tourism open-data API.
 
