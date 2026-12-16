@@ -16,6 +16,8 @@ pnpm seed         # loads registry/venues.json
 
 `pnpm typecheck` and `pnpm test` check the code.
 
+Postgres runs the `pgvector/pgvector` image: `postgres:18` with the pgvector extension. A volume made with the plain `postgres:18` image keeps working: `pnpm db:up` recreates the container on the new image, and `pnpm db:migrate` enables the extension. Cloud sessions build the same pgvector version in `scripts/cloud-setup.sh`.
+
 ## The daily run
 
 `pnpm run run` fetches every Source due today, imports the newsletters waiting in R2, extracts Listings, merges them into Concerts and deletes expired Fetches. Each Source is fetched at most once per calendar day (UTC). Running it again the same day fetches nothing new.
