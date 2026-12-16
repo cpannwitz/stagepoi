@@ -20,6 +20,12 @@ Later: favourite-Artist and attendance import from Spotify Account data, Google 
 - Never fetch a user's public Bandcamp fan page, Spotify profile or Last.fm profile HTML. Never automate GDPR requests as the user.
 - Never commit real exports or fixtures with users' data; synthesise test files.
 
+## The founder's Taste Profile (spec #85, checked 2026-12-16)
+- Liked Artists, genres and past Concerts, typed into a question or kept in a gitignored local file. It is the founder's own personal data, used by the founder for their own recommendations: the household exemption (GDPR Art. 2(2)(c)) applies, and no consent or privacy policy is needed while only the founder uses it **[interpretation]**.
+- It may reach Anthropic through an MCP host (Anthropic is then controller of what it receives; 30-day retention with the training setting off) and the chat model through OpenRouter ZDR (processor, nothing kept). Rules: [anthropic.md § MCP rules](anthropic.md#mcp-rules) and [openrouter.md](openrouter.md).
+- Langfuse traces of `pnpm chat` carry it unmasked, and Hobby keeps traces until deleted by trace ID ([langfuse-cloud.md](langfuse-cloud.md)). Acceptable for the founder's own data; delete those traces if the founder wants them gone.
+- **Never** another person's data: past Concerts as free text name no companions, and once Users exist, their Taste Profiles need consent (Art. 6(1)(a), and Art. 9(2)(a) where taste hints at special categories) and a processor with a DPA. Anthropic as a consumer MCP host is no processor, so Users' Taste Profiles never go there.
+
 ## What we may store
 - Favourite(user, artist_mbid, name, source, source_rank, imported_at); Attendance (Artist MBID, Venue, date). Personal data: provide export (Art. 20), deletion (Art. 17), privacy policy before collection.
 
