@@ -68,7 +68,7 @@ Stagepoi is non-commercial, and stores external data only if its terms allow eve
 | Third-party exporters (Exportify, TuneMyMusic, Soundiiz, stats.fm) | allowed: open (user-uploaded file); APIs and client-ID reuse avoid | optional Spotify import | 2026-11-29 | [third-party-exporters.md](third-party-exporters.md) |
 | Anthropic | avoid for all Source content (30-day retention) | candidate model | 2026-11-30 | [anthropic.md](anthropic.md) |
 | Google Gemini | avoid for all Source content (55-day retention) | candidate model, embeddings | 2026-11-30 | [google-gemini.md](google-gemini.md) |
-| OpenRouter | usable: processor for all Source content, newsletters included, only with "ZDR only" and a model that has a ZDR endpoint | candidate models | 2026-11-30 | [openrouter.md](openrouter.md) |
+| OpenRouter | usable: processor for all Source content, newsletters included, only with "ZDR only" and a model that has a ZDR endpoint | candidate models, embeddings (`baai/bge-m3`) | 2026-11-30 | [openrouter.md](openrouter.md) |
 | Langfuse Cloud | usable: processor (EU); Source content only masked in traces; AI features off | tracing, evals | 2026-11-30 | [langfuse-cloud.md](langfuse-cloud.md) |
 | Free test mailbox | not evaluated | optional, not planned (Email Worker + R2 instead) | 2026-11-27 | [mail-test-mailbox.md](mail-test-mailbox.md) |
 | Cloudflare (Registrar, DNS, Email Routing, Workers, R2) | usable: processor (DPA incorporated; EU R2 bucket; no explicit no-training clause for R2/email) | domain, DNS, newsletter intake | 2026-11-30 | [cloudflare.md](cloudflare.md) |
