@@ -12,6 +12,6 @@ Running estimate of what Stagepoi costs. Update whenever a paid service is discu
 | Embeddings via OpenRouter (`baai/bge-m3`, $0.01/M tokens) | with semantic search (#92) | ~€0/month | [embedding-models.md](research/embedding-models.md): 1,000 Concerts × ~50 tokens ≈ $0.0005 per full re-embed; only new or changed Concerts are re-embedded |
 | Cloudflare Email Routing + Email Worker + R2 | now | €0 | Receiving only; within the Workers Free and R2 free tiers. R2 needs a subscription with a payment method on file and has no spending cap, only budget alerts. Sending to arbitrary recipients would need Workers Paid ($5/month) |
 | Domain stagepoi.com at Cloudflare Registrar | now | _est._ ~€10/year, at cost (check at checkout) | Renews at the registry's list price; DNS at Cloudflare |
-| Always-on host | later | _est._ Raspberry Pi €80–120 one-off, or a small VM ~€4–7/month | Option to be decided |
+| Always-on host | later | ~€7.13/month incl. VAT: Hetzner Cloud CPX02 in Helsinki (€6.53) + IPv4 (€0.50 excl. VAT) | Recommended ([hosting research](research/hosting.md)); a CX23 (4 GB) costs about the same once it can be ordered. Cheapest alternative: own Raspberry Pi 4, ~€1.50/month electricity + USB SSD €30–50 one-off. Decided in an ADR (#91) |
 
 **Total now**: about €1–6/month, almost all of it LLM usage, plus the domain (about €10/year). Mail is free.
